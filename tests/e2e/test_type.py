@@ -33,6 +33,7 @@ def test_watch_link_rounds_off_on_hover_without_changing_size(page: Page) -> Non
     after = link.bounding_box()
     assert before and after
     assert abs(after["width"] - before["width"]) < 0.5
+    assert abs(after["height"] - before["height"]) < 0.5
 
 
 @pytest.mark.browser_context_args(reduced_motion="reduce")
