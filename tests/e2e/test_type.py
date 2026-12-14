@@ -23,7 +23,7 @@ def test_headline_pairs_serif_type_with_italic_emphasis(page: Page) -> None:
 def test_watch_link_rounds_off_on_hover_without_changing_size(page: Page) -> None:
     page.goto("/")
     page.evaluate("document.fonts.ready")
-    link = page.get_by_role("link", name="Watch Maps test")
+    link = page.get_by_role("link", name="Watch Maps tests")
     expect(link).to_have_css("font-variation-settings", re.compile(r'"ROND" 50\b'))
     before = link.bounding_box()
 

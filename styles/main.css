@@ -314,7 +314,7 @@ h1 em {
 }
 /* Reserve both Allo roundness widths, including Linux font hinting. */
 .watch > span {
-  min-inline-size: 8.25em;
+  min-inline-size: 8.75em;
   text-align: center;
 }
 .watch time {
@@ -382,14 +382,10 @@ h1 em {
   overflow: hidden;
   border-radius: 14% / 6.5%;
 }
-/* Hide the poster’s black edges and caption strip inside the device frame. */
 .device img {
-  display: block;
-  width: 115%;
-  height: auto;
-  position: absolute;
-  left: -7.5%;
-  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .device:before,
 .device:after {
@@ -534,7 +530,8 @@ dialog {
   border-radius: 15px;
   background: #101612;
   color: #faf9f3;
-  width: min(92vw, 400px, calc((100dvh - 195px) * 0.46));
+  --video-height: calc(94dvh - 152px);
+  width: min(92vw, clamp(288px, var(--video-height) * 5 / 11, 400px));
   max-height: 94dvh;
   overflow: auto;
 }
@@ -570,20 +567,31 @@ dialog h2 {
 }
 video {
   width: 100%;
-  aspect-ratio: 460/1000;
+  aspect-ratio: 5 / 11;
   display: block;
-  max-height: calc(100dvh - 195px);
+  object-fit: contain;
+  max-height: var(--video-height);
 }
-dialog p a {
-  white-space: nowrap;
+.recording-info {
+  padding: 10px 14px 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #e2e6e2;
+}
+.recording-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  padding: 0 14px 4px;
+}
+.recording-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--story-accent);
+  font-size: 0.85rem;
   text-decoration: underline;
   text-underline-offset: 0.18em;
-}
-dialog p {
-  padding: 12px 16px 18px;
-  font-size: 0.825rem;
-  line-height: 1.5;
-  color: #e2e6e2;
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -814,7 +822,7 @@ body:has(dialog[open]) {
     letter-spacing: 0.065em;
   }
   .actions {
-    gap: 21px;
+    gap: clamp(12px, 3.5vw, 21px);
     margin-top: 22px;
     flex-wrap: wrap;
     row-gap: 7px;
@@ -912,14 +920,16 @@ body:has(dialog[open]) {
     gap: 22px;
   }
 }
-@media (max-height: 610px) {
-  dialog {
-    width: min(92vw, 480px);
+@media (max-height: 570px) and (min-width: 540px) {
+  dialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-rows: auto 1fr auto;
+    width: min(94vw, 280px + 94dvh * 5 / 11);
   }
-  video {
-    aspect-ratio: auto;
-    object-fit: contain;
-    min-height: 116px;
+  dialog video {
+    grid-area: 1 / 1 / -1 / 2;
+    max-height: 94dvh;
   }
 }
 :root[data-theme="dark"] {

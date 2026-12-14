@@ -73,15 +73,35 @@ the play link open the same native video dialog. Without JavaScript, each link
 opens the MP4 directly. Keep the recording’s date and device information with
 the player when updating the case study below it.
 
-- **Recording.** The October 2, 2026 Appium run on an iPhone 18 Pro simulator
-  with iOS 27.0 routes from simulated Apple Park to the Golden Gate Bridge.
-  It starts and ends navigation. The source was `aaf6879` in UIAutomation.
-  The run took 66.38 seconds including setup and cleanup. The captioned clip
-  shortens waits. Playback starts on request with native controls.
-- **Maps case study.** The iOS 27.3 round trip and travel mode tests use the
-  Palace of Fine Arts as their origin. Both passed in local Python and Swift
-  simulator runs on December 13, 2026. Links point to the corresponding test
-  code in [UIAutomation](https://github.com/dev-jujucollins/UIAutomation).
+- **Recording.** Both Python/Appium tests passed on December 14, 2026 on
+  an iPhone 18 Pro simulator with iOS 27.3. The recording used UIAutomation
+  `c96ba04` with local changes to check the directions in Steps. The 48-second
+  edit highlights Plan and Steps, holds the directions list for five seconds
+  and ends with the [original report](assets/reports/maps-ios-27-3.html).
+  The CLI reported 1m 59s overall, including 1m 54s in pytest.
+- **Round trip.** With location access denied, the test taps Plan on the
+  Golden Gate Bridge card, enters the Palace of Fine Arts as the origin and
+  adds it as the return stop. It verifies the stop order, fresh route metrics
+  and the one-stop summary. It opens Steps, checks the first turn and final
+  destination, then opens Details and verifies instructions for both legs.
+  It ends the preview and returns to Maps home.
+- **Travel modes.** A separate one-way route goes from driving to walking
+  and back. This run showed 3, 39 and 3 minutes. Tests check for updated
+  metrics and the correct endpoints. Exact times depend on current routes.
+  Both journeys also passed in Swift on the same simulator on December 14.
+- **Updating the demo.** In [UIAutomation](https://github.com/dev-jujucollins/UIAutomation)
+  run the following while recording the chosen simulator. The preview flag
+  writes the report locally without sending email. Check the report for any
+  private information before publishing. Update the poster, sharing image,
+  captions, duration, cache versions and tests alongside the clip.
+
+  ```sh
+  uv run uiautomation integration \
+    tests/integration/test_maps.py::test_place_directions_round_trip \
+    tests/integration/test_maps.py::test_route_preview_and_travel_modes \
+    --device "iPhone 18 Pro" --os 27.3 --email-preview
+  ```
+
 - **Other work.** The eBay example illustrates repeat alert suppression in
   watch mode. The Valorant 2.0 preview links to the dashboard commit on
   `feat/vct-2-dashboard`. Check the published default branch before changing

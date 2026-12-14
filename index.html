@@ -5,7 +5,7 @@
     <title>Julius Collins — QA Engineer · iOS Test Automation</title>
     <meta
       name="description"
-      content="Julius Collins tests nine iOS apps with Python, Appium, Swift and XCUITest. Watch an Apple Maps test and see how he caught a false pass."
+      content="Julius Collins tests nine iOS apps with Python, Appium, Swift and XCUITest. Watch two Maps tests on iOS 27.3 and see how he caught a false pass."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="Julius Collins" />
@@ -30,7 +30,7 @@
         "url": "https://dev-jujucollins.github.io/",
         "image": "https://dev-jujucollins.github.io/assets/images/profile.jpg",
         "jobTitle": "QA Engineer",
-        "description": "Julius Collins tests nine iOS apps with Python, Appium, Swift and XCUITest. Watch an Apple Maps test and see how he caught a false pass.",
+        "description": "Julius Collins tests nine iOS apps with Python, Appium, Swift and XCUITest. Watch two Maps tests on iOS 27.3 and see how he caught a false pass.",
         "email": "collinsjulius@hotmail.com",
         "sameAs": [
           "https://github.com/dev-jujucollins",
@@ -61,18 +61,18 @@
     />
     <meta
       property="og:description"
-      content="Julius Collins tests nine iOS apps with Python, Appium, Swift and XCUITest. Watch an Apple Maps test and see how he caught a false pass."
+      content="Julius Collins tests nine iOS apps with Python, Appium, Swift and XCUITest. Watch two Maps tests on iOS 27.3 and see how he caught a false pass."
     />
     <meta
       property="og:image"
-      content="https://dev-jujucollins.github.io/assets/images/ios-automation.jpg"
+      content="https://dev-jujucollins.github.io/assets/images/ios-automation.jpg?v=20261214c"
     />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Julius Collins, QA engineer specializing in iOS test automation, beside a Maps route to the Golden Gate Bridge."
+      content="Julius Collins, QA engineer specializing in iOS test automation, beside a Maps round trip from the Palace of Fine Arts to the Golden Gate Bridge."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
@@ -81,15 +81,15 @@
     />
     <meta
       name="twitter:description"
-      content="Julius Collins tests nine iOS apps with Python, Appium, Swift and XCUITest. Watch an Apple Maps test and see how he caught a false pass."
+      content="Julius Collins tests nine iOS apps with Python, Appium, Swift and XCUITest. Watch two Maps tests on iOS 27.3 and see how he caught a false pass."
     />
     <meta
       name="twitter:image"
-      content="https://dev-jujucollins.github.io/assets/images/ios-automation.jpg"
+      content="https://dev-jujucollins.github.io/assets/images/ios-automation.jpg?v=20261214c"
     />
     <meta
       name="twitter:image:alt"
-      content="Julius Collins, QA engineer specializing in iOS test automation, beside a Maps route to the Golden Gate Bridge."
+      content="Julius Collins, QA engineer specializing in iOS test automation, beside a Maps round trip from the Palace of Fine Arts to the Golden Gate Bridge."
     />
 
     <!-- Icons -->
@@ -121,7 +121,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./styles/main.css?v=20261214a" />
+    <link rel="stylesheet" href="./styles/main.css?v=20261214b" />
     <script src="./scripts/main.js?v=20261214" defer></script>
   </head>
   <body id="hero">
@@ -258,7 +258,7 @@
           </p>
           <div class="actions">
             <a
-              href="./assets/videos/uiautomation-maps-demo.mp4"
+              href="./assets/videos/uiautomation-maps-demo.mp4?v=27.3-steps"
               class="watch"
               data-watch
               ><svg
@@ -271,7 +271,7 @@
                   d="M1 1Q1 0 2 .6L11 6Q12.5 7 11 8L2 13.4Q1 14 1 13Z"
                   fill="currentColor"
                 /></svg
-              ><span>Watch Maps test</span> <time datetime="PT29S">0:29</time></a
+              ><span>Watch Maps tests</span> <time datetime="PT48S">0:48</time></a
             >
             <a
               class="ref"
@@ -390,20 +390,21 @@
               <tspan x="98" dy="18">Bridge</tspan>
             </text>
             <text x="524" y="480" text-anchor="middle" class="bottom-label">
-              Apple Park
+              Palace of
+              <tspan x="524" dy="18">Fine Arts</tspan>
             </text>
           </svg>
           <a
-            href="./assets/videos/uiautomation-maps-demo.mp4"
+            href="./assets/videos/uiautomation-maps-demo.mp4?v=27.3-steps"
             class="device"
-            aria-label="Play the Maps navigation test"
+            aria-label="Play both Maps tests on iOS 27.3"
             data-watch
             ><span
               ><img
-                width="460"
-                height="1000"
-                src="./assets/images/projects/uiautomation-maps-poster.webp"
-                alt="Directions from simulated Apple Park to the Golden Gate Bridge in iOS Maps." /></span
+                width="790"
+                height="1718"
+                src="./assets/images/projects/uiautomation-maps-poster.webp?v=27.3-steps"
+                alt="Maps shows a round trip from the Palace of Fine Arts to the Golden Gate Bridge and back, with one stop." /></span
           ></a>
         </div>
       </section>
@@ -426,10 +427,16 @@
               reported success while Maps sat on the home screen.
             </p>
             <p>
-              Now both tests enter the origin directly in Maps. For the round
-              trip, I check the stops in order — Palace of Fine Arts, Golden
-              Gate Bridge, back to the Palace — and verify that the route
-              updates to show one stop.
+              Now both tests tap <strong>Plan</strong> on the Golden Gate
+              Bridge card and enter the Palace of Fine Arts as the origin.
+              I add the Palace as the return stop, check the order, then open
+              <strong>Steps</strong> and <strong>Details</strong>. The test
+              fails if either leg has no driving instructions.
+            </p>
+            <p>
+              The second test switches from driving to walking and back.
+              Each time, the endpoints have to stay put and the travel
+              time or distance has to change.
             </p>
             <p>
               Both tests passed in Python and Swift on the iOS 27.3 simulator.
@@ -439,7 +446,7 @@
             <div class="project-links">
               <a
                 class="ref"
-                href="https://github.com/dev-jujucollins/UIAutomation/blob/c96ba04118eb20fda034293d8f2bd8fb8b78a04f/tests/integration/test_maps.py#L33-L62"
+                href="https://github.com/dev-jujucollins/UIAutomation/blob/ba89c0d621285932283ac6b7fc2c918d7993cf26/tests/integration/test_maps.py#L33-L65"
                 target="_blank"
                 rel="noopener noreferrer"
                 >Python tests
@@ -448,7 +455,7 @@
               ></a>
               <a
                 class="ref"
-                href="https://github.com/dev-jujucollins/UIAutomation/blob/c96ba04118eb20fda034293d8f2bd8fb8b78a04f/swift/UIAutomationUITests/Maps/MapsTests.swift#L78-L109"
+                href="https://github.com/dev-jujucollins/UIAutomation/blob/ba89c0d621285932283ac6b7fc2c918d7993cf26/swift/UIAutomationUITests/Maps/MapsTests.swift#L78-L112"
                 target="_blank"
                 rel="noopener noreferrer"
                 >Swift tests
@@ -609,7 +616,7 @@
     </footer>
     <dialog id="maps-demo" aria-labelledby="movie">
       <header>
-        <h2 id="movie">Maps navigation test</h2>
+        <h2 id="movie">Maps route tests</h2>
         <button class="close" aria-label="Close video" autofocus>
           <svg width="21" height="21" aria-hidden="true"><use href="#x" /></svg>
         </button>
@@ -618,21 +625,34 @@
         controls
         playsinline
         preload="none"
-        aria-label="Appium searches for the Golden Gate Bridge, verifies directions from simulated Apple Park, starts and ends navigation, and shows the passing test."
-        src="./assets/videos/uiautomation-maps-demo.mp4"
-        poster="./assets/images/projects/uiautomation-maps-poster.webp"
+        aria-label="Maps round trip and travel modes"
+        aria-describedby="maps-summary"
+        src="./assets/videos/uiautomation-maps-demo.mp4?v=27.3-steps"
+        poster="./assets/images/projects/uiautomation-maps-poster.webp?v=27.3-steps"
       >
-        <a href="./assets/videos/uiautomation-maps-demo.mp4"
+        <a href="./assets/videos/uiautomation-maps-demo.mp4?v=27.3-steps"
           >Download the Maps recording</a
         >
       </video>
-      <p>
-        Appium · iPhone 18 Pro simulator · iOS 27.0<br />October 2, 2026. Edited
-        for pace.
-        <a href="./assets/videos/uiautomation-maps-demo.mp4" download
-          >Download video</a
-        >
+      <p id="maps-summary" class="sr-only">
+        Appium taps Plan on the Golden Gate Bridge card and fills in the blank
+        starting point with the Palace of Fine Arts. It adds the Palace as
+        the return stop, opens Steps and Details, and checks for driving
+        instructions to the bridge and back. It ends the route and returns
+        to Maps home. In the second test, the one-way estimate changes from
+        3 minutes driving to 39 minutes walking and back to 3 minutes driving.
+        Both tests passed.
       </p>
+      <p class="recording-info">
+        Appium · iPhone 18 Pro simulator · iOS 27.3<br />
+        December 14, 2026. Edited for pace.
+      </p>
+      <div class="recording-links">
+        <a href="./assets/reports/maps-ios-27-3.html" target="_blank"
+          rel="noopener noreferrer">View report</a>
+        <a href="./assets/videos/uiautomation-maps-demo.mp4?v=27.3-steps" download
+          >Download video</a>
+      </div>
     </dialog>
   </body>
 </html>

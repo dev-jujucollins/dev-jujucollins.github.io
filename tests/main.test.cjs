@@ -190,9 +190,9 @@ test("Maps test recording has user controls and compact valid media", () => {
 
   const videoPath = "./assets/videos/uiautomation-maps-demo.mp4";
   const posterPath = "./assets/images/projects/uiautomation-maps-poster.webp";
-  assert.ok(video.includes(`src="${videoPath}"`));
-  assert.ok(video.includes(`href="${videoPath}"`));
-  assert.ok(video.includes(`poster="${posterPath}"`));
+  assert.ok(video.includes(`src="${videoPath}?v=27.3-steps"`));
+  assert.ok(video.includes(`href="${videoPath}?v=27.3-steps"`));
+  assert.ok(video.includes(`poster="${posterPath}?v=27.3-steps"`));
 
   const recording = fs.readFileSync(path.resolve(root, videoPath));
   assert.ok(recording.length < 5_000_000, "Video exceeds 5 MB");
@@ -266,7 +266,7 @@ test("link previews use a local 1200x630 image with matching tags", () => {
   assert.doesNotMatch(html, /property="twitter:/);
 
   assert.ok(ogImage.startsWith(site), "og:image must be an absolute URL");
-  const image = fs.readFileSync(path.join(root, ogImage.slice(site.length)));
+  const image = fs.readFileSync(path.join(root, new URL(ogImage).pathname));
   const size = imageSize(image);
   assert.deepEqual([size.width, size.height], [1200, 630]);
   assert.equal(metaContent(html, "property", "og:image:width"), "1200");
@@ -318,12 +318,23 @@ test("self-hosted font is preloaded, licensed, and a compact WOFF2", () => {
   assert.match(fs.readFileSync(path.join(root, "assets/fonts/OFL.txt"), "utf8"), /SIL Open Font License/);
 });
 
-test("the recording keeps its date and runtime separate from the Maps case study", () => {
+test("the Maps clip, route illustration and run report describe the same journeys", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8").replace(/\s+/g, " ");
   const player = html.match(/<dialog\b.*?<\/dialog>/)?.[0];
   assert.ok(player);
-  assert.match(player, /iPhone 18 Pro simulator · iOS 27\.0/);
-  assert.match(player, /October 2, 2026\. Edited for pace/);
+  assert.match(player, /iPhone 18 Pro simulator · iOS 27\.3/);
+  assert.match(player, /December 14, 2026\. Edited for pace/);
+  assert.match(player, /opens Steps and Details/);
+  assert.match(html, /<strong>Steps<\/strong> and <strong>Details<\/strong>/);
   assert.match(html, /Maps on iOS 27\.3/);
-  assert.doesNotMatch(player, /27\.3/);
+  assert.match(html, /Palace of\s*<tspan[^>]+>Fine Arts/);
+  assert.doesNotMatch(html, /Apple Park|iOS 27\.0/);
+  const reportPath = "assets/reports/maps-ios-27-3.html";
+  assert.ok(player.includes(`href="./${reportPath}"`));
+  const report = fs.readFileSync(path.join(root, reportPath), "utf8");
+  assert.match(report, /iPhone 18 Pro · iOS 27\.3/);
+  assert.match(report, /Finished 2026-12-14/);
+  assert.match(report, /2\/2 passed/);
+  assert.match(report, /place directions round trip/);
+  assert.match(report, /route preview and travel modes/);
 });

@@ -40,7 +40,7 @@ def test_maps_link_fits_first_screen_without_horizontal_scroll(
     phone_page.set_viewport_size({"width": width, "height": height})
     phone_page.goto("/")
     phone_page.evaluate("document.fonts.ready")
-    watch = phone_page.get_by_role("link", name="Watch Maps test")
+    watch = phone_page.get_by_role("link", name="Watch Maps tests")
     expect(watch).to_be_in_viewport(ratio=1)
     reveal_lazy_images(phone_page)
 
@@ -101,7 +101,7 @@ def test_content_stays_usable_without_javascript(page: Page, width: int) -> None
         link = page.locator(selector)
         expect(link).to_be_visible()
         expect(link).to_have_attribute(
-            "href", "./assets/videos/uiautomation-maps-demo.mp4"
+            "href", "./assets/videos/uiautomation-maps-demo.mp4?v=27.3-steps"
         )
     expect(page.get_by_role("link", name="Work", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Menu")).to_be_hidden()
