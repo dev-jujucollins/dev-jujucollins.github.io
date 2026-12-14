@@ -1,15 +1,3 @@
-// Keep scroll work bounded without dropping the final update.
-function throttle(func, limit) {
-  let timer;
-  return function (...args) {
-    if (timer) return;
-    timer = setTimeout(() => {
-      timer = null;
-      func.apply(this, args);
-    }, limit);
-  };
-}
-
 const ThemeManager = {
   storageKey: "theme-preference",
   preference: null,
@@ -17,6 +5,7 @@ const ThemeManager = {
   init() {
     this.toggle = document.getElementById("theme-toggle");
     if (!this.toggle) return;
+    this.toggle.hidden = false;
     this.media = window.matchMedia("(prefers-color-scheme: dark)");
     try {
       const saved = localStorage.getItem(this.storageKey);
@@ -55,219 +44,88 @@ function initNavigation() {
   const menu = document.querySelector(".menu-toggle");
   const links = document.getElementById("nav-links");
   if (!nav || !menu || !links) return;
-  menu.hidden = false;
-  nav.classList.add("nav-ready");
-  function closeMenu() {
-    menu.setAttribute("aria-expanded", "false");
-    nav.classList.remove("menu-open");
-  }
-  menu.addEventListener("click", () => {
-    const open = menu.getAttribute("aria-expanded") !== "true";
+
+  const items = links.querySelectorAll(".nav-link");
+  function setMenu(open) {
     menu.setAttribute("aria-expanded", String(open));
     nav.classList.toggle("menu-open", open);
+  }
+  nav.classList.add("nav-ready");
+  menu.hidden = false;
+  menu.addEventListener("click", () => {
+    setMenu(menu.getAttribute("aria-expanded") !== "true");
   });
   document.addEventListener("keydown", (event) => {
     if (
       event.key === "Escape" &&
       menu.getAttribute("aria-expanded") === "true"
     ) {
-      closeMenu();
+      setMenu(false);
       menu.focus();
     }
   });
-  document.addEventListener("click", (event) => {
-    if (!nav.contains(event.target)) closeMenu();
-  });
-  window.matchMedia("(min-width: 761px)").addEventListener("change", closeMenu);
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", (event) => {
-      const id = anchor.getAttribute("href").slice(1);
-      const target = document.getElementById(id);
-      if (!target) return;
-      event.preventDefault();
-      closeMenu();
-      history.pushState(null, "", `#${id}`);
-      if (!target.hasAttribute("tabindex"))
-        target.setAttribute("tabindex", "-1");
-      target.focus({ preventScroll: true });
-      target.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-        block: "start",
-      });
-    });
-  });
-  const sections = [...document.querySelectorAll("header[id], section[id]")];
-  const navLinks = [...links.querySelectorAll(".nav-link")];
-  function updateNav() {
-    nav.classList.toggle("scrolled", window.scrollY > 8);
-    // At the very bottom the last section may be too short to reach the
-    // top of the screen, so it counts as current there.
-    const page = document.documentElement;
-    const atBottom =
-      !!page && window.innerHeight + window.scrollY >= page.scrollHeight - 2;
-    const current = atBottom
-      ? sections[sections.length - 1]
-      : sections
-          .filter((section) => section.getBoundingClientRect().top <= 180)
-          .pop();
-    navLinks.forEach((link) => {
-      const active = !!current && link.dataset.section === current.id;
-      link.classList.toggle("active", active);
-      if (active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+  function closeOutside(event) {
+    if (!nav.contains(event.target)) setMenu(false);
+  }
+  document.addEventListener("click", closeOutside);
+  document.addEventListener("focusin", closeOutside);
+  window
+    .matchMedia("(min-width: 761px)")
+    .addEventListener("change", () => setMenu(false));
+
+  // A short footer can share its scroll position with Experience. Use the
+  // selected fragment so both destinations work with browser history.
+  function markDestination() {
+    items.forEach((item) => {
+      if (item.hash === window.location.hash)
+        item.setAttribute("aria-current", "location");
+      else item.removeAttribute("aria-current");
     });
   }
-  window.addEventListener("scroll", throttle(updateNav, 100), {
-    passive: true,
-  });
-  updateNav();
+  items.forEach((item) => item.addEventListener("click", () => setMenu(false)));
+  window.addEventListener("hashchange", markDestination);
+  markDestination();
 }
 
-function initFadeAnimations() {
-  if (
-    !("IntersectionObserver" in window) ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-    return;
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0 },
-  );
-  // Content stays visible until the observer is successfully created.
-  document.querySelectorAll(".fade-in").forEach((element) => {
-    element.classList.add("reveal-ready");
-    observer.observe(element);
+function initRecording() {
+  const dialog = document.getElementById("maps-demo");
+  if (!dialog?.showModal) return;
+  const video = dialog.querySelector("video");
+  let opener;
+  document.querySelectorAll("[data-watch]").forEach((link) => {
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      opener = link;
+      dialog.showModal();
+      // Keep the native controls and download link available if playback is blocked.
+      video.play().catch(() => {});
+    });
+  });
+  dialog
+    .querySelector(".close")
+    .addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    if (
+      event.clientX < left ||
+      event.clientX > right ||
+      event.clientY < top ||
+      event.clientY > bottom
+    )
+      dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    video.pause();
+    opener?.focus({ preventScroll: true });
   });
 }
-
-// Weight and roundness for a headline letter at `distance` px from the pointer.
-// Letters within `radius` round off (Allo's ROND axis, which keeps widths fixed);
-// with a precise pointer they also gain weight, which does change widths.
-function letterAxes(distance, radius, allowWeight) {
-  const t = Math.max(0, 1 - distance / radius);
-  const eased = t * t * (3 - 2 * t);
-  return {
-    wght: allowWeight ? Math.round(650 + 150 * eased) : 650,
-    rond: Math.round(50 + 50 * eased),
-  };
-}
-
-// Wrap each letter of the hero headline in a span. Screen readers get the
-// original sentence from a visually hidden copy; the letters are aria-hidden.
-function splitHeadline(headline) {
-  const letters = document.createElement("span");
-  letters.setAttribute("aria-hidden", "true");
-  const chars = [];
-  const lines = [];
-  let current = "";
-  headline.childNodes.forEach((node) => {
-    if (node.nodeName === "BR") {
-      lines.push(current);
-      current = "";
-    } else {
-      current += node.textContent;
-    }
-  });
-  lines.push(current);
-  const clean = lines.map((line) => line.replace(/\s+/g, " ").trim());
-  const sentence = clean.join(" ");
-
-  clean.forEach((line, lineIndex) => {
-    if (lineIndex > 0) letters.appendChild(document.createElement("br"));
-    for (const char of line) {
-      if (char === " ") {
-        letters.appendChild(document.createTextNode(" "));
-        continue;
-      }
-      const span = document.createElement("span");
-      span.className = "headline-char";
-      span.textContent = char;
-      span.style.setProperty("--i", chars.length);
-      letters.appendChild(span);
-      chars.push(span);
-    }
-  });
-
-  const spoken = document.createElement("span");
-  spoken.className = "sr-only";
-  spoken.textContent = sentence;
-  headline.replaceChildren(spoken, letters);
-  return chars;
-}
-
-const HeadlineType = {
-  radius: 180,
-
-  init() {
-    const headline = document.querySelector(".hero-headline");
-    if (!headline || typeof window.matchMedia !== "function") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    this.chars = splitHeadline(headline);
-    this.allowWeight = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-    // One arrival moment: letters settle from light and round into place.
-    headline.classList.add("is-settling");
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        headline.classList.replace("is-settling", "is-arriving");
-        setTimeout(() => headline.classList.remove("is-arriving"), 1400);
-      });
-    });
-
-    const area = headline.closest(".hero-section") || headline;
-    let pointer = null;
-    let frame = 0;
-    const render = () => {
-      frame = 0;
-      for (const char of this.chars) {
-        let axes = { wght: 650, rond: 50 };
-        if (pointer) {
-          const box = char.getBoundingClientRect();
-          const dx = box.left + box.width / 2 - pointer.x;
-          const dy = box.top + box.height / 2 - pointer.y;
-          axes = letterAxes(Math.hypot(dx, dy), this.radius, this.allowWeight);
-        }
-        char.style.setProperty("--wght", axes.wght);
-        char.style.setProperty("--rond", axes.rond);
-      }
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(render);
-    };
-    const follow = (event) => {
-      pointer = { x: event.clientX, y: event.clientY };
-      schedule();
-    };
-    // A tap on touch screens rounds the letters under the finger.
-    area.addEventListener("pointerdown", follow);
-    area.addEventListener("pointermove", (event) => {
-      pointer = { x: event.clientX, y: event.clientY };
-      schedule();
-    });
-    area.addEventListener("pointerleave", () => {
-      pointer = null;
-      schedule();
-    });
-    area.addEventListener("pointercancel", () => {
-      pointer = null;
-      schedule();
-    });
-  },
-};
 
 document.addEventListener("DOMContentLoaded", () => {
   ThemeManager.init();
-  HeadlineType.init();
   initNavigation();
-  initFadeAnimations();
+  initRecording();
 });

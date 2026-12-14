@@ -46,13 +46,13 @@ at the end (see `tests/conftest.py`). Add `-v` for pytest's standard output with
 full test IDs, or `-k theme` to run one area. `tests/unit/` covers the CI
 report script.
 
-They check that the page loads without console errors or failed requests, the
-resume downloads, the skip link moves focus, the theme follows the system and
-remembers a choice, desktop and phone navigation work, the headline and buttons
-react to the pointer (and stay still with reduced motion), and the content still
-works without JavaScript. axe-core scans the page in both themes at desktop and
-phone sizes. A failing test saves a trace and screenshot under `test-results/`;
-open a trace with `uv run playwright show-trace <path-to-trace.zip>`.
+The browser suite checks page loading, the résumé download, skip-link focus,
+theme persistence, navigation, and the video dialog. It checks that the play
+link fits the first screen and that content is usable without JavaScript.
+It also covers reduced motion and scans for axe-core violations on desktop
+and mobile in both themes. A failing test saves a trace and screenshot under
+`test-results/`. Open a trace with
+`uv run playwright show-trace <path-to-trace.zip>`.
 
 Still look at layouts in a browser after visual changes.
 
@@ -66,41 +66,39 @@ only the site files (`index.html`, `404.html`, `robots.txt`, `sitemap.xml`,
 `assets/`, `scripts/`, and `styles/`). This requires **GitHub Actions** as the
 Pages source in Settings → Pages → Build and deployment.
 
-## Interactive examples
+## Updating the portfolio
 
-- **iOS automation recording:** click-to-play footage of a passing local Appium
-  integration test on an iPhone 18 Pro simulator running iOS 27.0. It searches
-  Maps for Golden Gate Bridge, gets directions from simulated Apple Park,
-  checks the destination and positive route distance and travel time, then
-  starts and ends navigation. The video finishes with the actual test result.
-  Recorded October 2, 2026 from source commit `aaf6879`; the native test result
-  was `1 passed in 66.38s`, including setup, assertions, and cleanup. The clip
-  shortens waits and adds captions while retaining the actions from that run.
-  Native playback controls are retained, with no autoplay and `preload="none"`.
-  The source project covers nine system apps and has a native Swift XCUITest
-  port of the device tests. The earlier full-suite report remains linked below the recording.
-- **This site is tested:** the number of automated checks shown on the page is
-  verified by `test_tested_panel_shows_the_real_number_of_checks`, which fails
-  with the correct number whenever tests are added or removed. Update
-  `data-test-count` in `index.html` to match.
+The opening pairs the iOS project with a Maps recording. Both the phone and
+the play link open the same native video dialog. Without JavaScript, each link
+opens the MP4 directly. Keep the recording’s date and device information with
+the player when updating the case study below it.
 
-The eBay and Valorant card images summarize each repo's test suite: test
-functions counted per area from the source, the CI matrix and checks from its
-workflow files, and the latest CI result on `main` (Nov 17, 2026). The card text
-uses the same counts. Regenerate both when the suites change. Each card links to
-the full-size image, the repo's `tests/` folder, and the repo.
-
-Core portfolio content remains readable without JavaScript.
+- **Recording.** The October 2, 2026 Appium run on an iPhone 18 Pro simulator
+  with iOS 27.0 routes from simulated Apple Park to the Golden Gate Bridge.
+  It starts and ends navigation. The source was `aaf6879` in UIAutomation.
+  The run took 66.38 seconds including setup and cleanup. The captioned clip
+  shortens waits. Playback starts on request with native controls.
+- **Maps case study.** The iOS 27.3 round trip and travel mode tests use the
+  Palace of Fine Arts as their origin. Both passed in local Python and Swift
+  simulator runs on December 13, 2026. Links point to the corresponding test
+  code in [UIAutomation](https://github.com/dev-jujucollins/UIAutomation).
+- **Other work.** The eBay example illustrates repeat alert suppression in
+  watch mode. The Valorant 2.0 preview links to the dashboard commit on
+  `feat/vct-2-dashboard`. Check the published default branch before changing
+  its status. Keep the project entries in the downloadable résumé in sync.
+- **Site checks.** The footer links to the deployment workflow.
+  `test_footer_shows_the_real_number_of_checks` compares `data-test-count`
+  with the Node and pytest totals. Run the full suites when adding tests and
+  update the number in `index.html` if needed.
 
 ## Content and layout
 
-Use project names and concrete facts as headings and body copy. Avoid taglines,
-repeated summaries, numbered eyebrows, and instructions that repeat a control's
-label. Keep accessible link names and qualifications that
-explain recorded demos or reported results.
+The home page uses a responsive header, a Maps demo, three project stories,
+a short experience section and direct contact links. Headings use Georgia
+with a system serif fallback. Body text uses self-hosted
+[Allo](https://allo.joshpuckett.me) by Josh Puckett under the SIL Open Font
+License (`assets/fonts/OFL.txt`). The shared stylesheet includes the 404 page.
 
-Use the shared design tokens and components in `styles/main.css`, including the
-404 page. Keep mobile header spacing stable during initialization and readable
-without JavaScript. The site needs no build tooling or runtime dependencies.
-Text is set in [Allo](https://allo.joshpuckett.me) by Josh Puckett, self-hosted
-under the SIL Open Font License (`assets/fonts/OFL.txt`).
+Keep project claims specific and link to the tests that demonstrate them.
+Check both themes and the no-script layout, then refresh the 1200 × 630 social
+preview and its metadata if the opening or project focus changes.

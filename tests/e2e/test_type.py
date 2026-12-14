@@ -1,4 +1,4 @@
-"""Reactive Allo type: the hero headline and hover roundness on links and buttons."""
+"""Typography and motion in the portfolio introduction."""
 
 import re
 
@@ -6,83 +6,40 @@ import pytest
 from playwright.sync_api import Page, expect
 
 
-def axes(locator) -> str:
-    return locator.evaluate("el => getComputedStyle(el).fontVariationSettings")
-
-
-def rond(locator) -> float:
-    match = re.search(r'"ROND" ([\d.]+)', axes(locator))
-    assert match, axes(locator)
-    return float(match.group(1))
-
-
-def wght(locator) -> float:
-    return float(re.search(r'"wght" ([\d.]+)', axes(locator)).group(1))
-
-
-def settled(page: Page) -> None:
-    page.wait_for_function(
-        "!document.querySelector('.hero-headline').matches('.is-settling, .is-arriving')"
-    )
-
-
-def test_headline_still_reads_as_one_sentence(page: Page):
+def test_headline_reads_as_one_sentence(page: Page) -> None:
     page.goto("/")
-
     heading = page.get_by_role("heading", level=1)
-    expect(heading).to_have_accessible_name("QA Engineer. Python Automation.")
-    expect(page.locator(".headline-char")).to_have_count(len("QAEngineer.PythonAutomation."))
+    expect(heading).to_have_accessible_name("iOS test automation.")
+    expect(heading.locator("em")).to_have_text("automation.")
 
 
-def wait_for_first_letter(page: Page, condition: str) -> None:
-    """Wait until the first letter's axes satisfy `condition` (JS using wght and rond).
-
-    The axes ease over 0.18s, so read them only once they reach their target.
-    """
-    page.wait_for_function(
-        f"""() => {{
-            const axes = getComputedStyle(document.querySelector('.headline-char'))
-                .fontVariationSettings;
-            const wght = Number(axes.match(/"wght" ([\\d.]+)/)[1]);
-            const rond = Number(axes.match(/"ROND" ([\\d.]+)/)[1]);
-            return {condition};
-        }}"""
-    )
-
-
-def test_letters_near_the_pointer_get_rounder_and_heavier(page: Page):
+def test_headline_pairs_serif_type_with_italic_emphasis(page: Page) -> None:
     page.goto("/")
-    settled(page)
-    first = page.locator(".headline-char").first
-    last = page.locator(".headline-char").last
-
-    first.hover()
-
-    wait_for_first_letter(page, "rond === 100 && wght > 700")
-    assert rond(last) == 50
-
-    page.mouse.move(5, 880)
-    wait_for_first_letter(page, "rond === 50 && wght === 650")
+    heading = page.get_by_role("heading", level=1)
+    expect(heading).to_have_css("font-family", re.compile("Georgia"))
+    expect(heading.locator("em")).to_have_css("font-style", "italic")
 
 
-def test_buttons_round_off_on_hover_without_changing_size(page: Page):
+def test_watch_link_rounds_off_on_hover_without_changing_size(page: Page) -> None:
     page.goto("/")
-    button = page.get_by_role("link", name="View work")
-    before = button.bounding_box()
-    assert rond(button) == 50
+    page.evaluate("document.fonts.ready")
+    link = page.get_by_role("link", name="Watch Maps test")
+    expect(link).to_have_css("font-variation-settings", re.compile(r'"ROND" 50\b'))
+    before = link.bounding_box()
 
-    button.hover()
-    page.wait_for_timeout(400)
+    link.hover()
 
-    assert rond(button) == 100
-    after = button.bounding_box()
+    expect(link).to_have_css("font-variation-settings", re.compile(r'"ROND" 100\b'))
+    after = link.bounding_box()
+    assert before and after
     assert abs(after["width"] - before["width"]) < 0.5
 
 
 @pytest.mark.browser_context_args(reduced_motion="reduce")
-def test_reduced_motion_keeps_the_headline_static(page: Page):
+def test_reduced_motion_keeps_the_device_still(page: Page) -> None:
     page.goto("/")
-
-    expect(page.locator(".headline-char")).to_have_count(0)
-    page.get_by_role("heading", level=1).hover()
-    expect(page.get_by_role("heading", level=1)).to_have_text("QA Engineer.Python Automation.")
+    device = page.locator(".device")
+    before = device.evaluate("el => getComputedStyle(el).transform")
+    device.hover()
+    expect(device).to_have_css("transform", before)
+    assert device.evaluate("el => el.getAnimations().length") == 0

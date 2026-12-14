@@ -118,7 +118,7 @@ test("Escape closes a pointer-opened menu when focus stays outside navigation", 
   assert.equal(menu.focused, true);
 });
 
-test("primary navigation matches the remaining page sections", () => {
+test("primary navigation matches the project, experience and contact sections", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const sections = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(
     (match) => match[1],
@@ -126,7 +126,7 @@ test("primary navigation matches the remaining page sections", () => {
   const nav = [...html.matchAll(/<a href="#([^"]+)" class="nav-link"/g)].map(
     (match) => match[1],
   );
-  assert.deepEqual(sections, ["projects", "experience", "testing", "contact"]);
+  assert.deepEqual(sections, ["projects", "experience", "contact"]);
   assert.deepEqual(nav, sections);
 });
 
@@ -169,10 +169,12 @@ test("external project links have distinct accessible names and safe targets", (
     "eBay Price Tracker",
     "Valorant Match Tracker",
   ];
+  const labels = [...html.matchAll(/<span class="sr-only">\s*— (.*?)<\/span/g)];
   for (const name of projects) {
-    assert.ok(html.includes(`<span class="sr-only">— ${name}</span>`));
+    assert.ok(labels.some((match) => match[1] === name), `Missing accessible name for ${name}`);
   }
-  for (const [anchor] of html.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) {
+  for (const [anchor] of html.matchAll(/<a\b[^>]*href="https?:[^>]*>/g)) {
+    assert.match(anchor, /target="_blank"/);
     assert.match(anchor, /rel="noopener noreferrer"/);
   }
 });
@@ -202,20 +204,23 @@ test("Maps test recording has user controls and compact valid media", () => {
   assert.equal(poster.toString("ascii", 8, 12), "WEBP");
 });
 
-test("tracker test-summary images are valid and compact", () => {
-  for (const project of ["ebay-tests", "valorant-tests"]) {
-    const preview = fs.readFileSync(
-      path.join(root, `assets/images/projects/${project}.webp`),
+test("project stories link to the actual regression tests", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const urls = [...html.matchAll(/href="(https:\/\/github.com\/dev-jujucollins\/[^"]+)"/g)]
+    .map((match) => new URL(match[1]));
+  const tests = [
+    ["UIAutomation", "tests/integration/test_maps.py"],
+    ["UIAutomation", "swift/UIAutomationUITests/Maps/MapsTests.swift"],
+    ["ebay_tracker", "tests/test_alerts.py"],
+    ["valorant_matches", "tests/cli/test_companion.py"],
+  ];
+  for (const [repo, file] of tests) {
+    const testUrl = urls.find((url) =>
+      url.pathname.startsWith(`/dev-jujucollins/${repo}/blob/`) &&
+      url.pathname.endsWith(`/${file}`),
     );
-    assert.ok(preview.length < 150_000, `${project} preview is too large`);
-    assert.equal(preview.toString("ascii", 0, 4), "RIFF");
-    assert.equal(preview.toString("ascii", 8, 12), "WEBP");
-
-    const full = fs.readFileSync(
-      path.join(root, `assets/images/projects/${project}-full.png`),
-    );
-    assert.ok(full.length < 1_500_000, `${project} full image is too large`);
-    assert.equal(full.toString("hex", 0, 8), "89504e470d0a1a0a");
+    assert.ok(testUrl, `Missing test link for ${file}`);
+    assert.match(testUrl.hash, /^#L\d+-L\d+$/);
   }
 });
 
@@ -275,7 +280,7 @@ test("touch icon and profile photo are the expected sizes", () => {
   assert.deepEqual([icon.type, icon.width, icon.height], ["png", 180, 180]);
 
   const photo = imageSize(fs.readFileSync(path.join(root, "assets/images/profile.jpg")));
-  // Square, and at least 2x the 120px display size for sharp Retina rendering.
+  // Allow the same source to be used in the larger social preview.
   assert.equal(photo.width, photo.height);
   assert.ok(photo.width >= 240);
 });
@@ -313,13 +318,12 @@ test("self-hosted font is preloaded, licensed, and a compact WOFF2", () => {
   assert.match(fs.readFileSync(path.join(root, "assets/fonts/OFL.txt"), "utf8"), /SIL Open Font License/);
 });
 
-test("headline letters round off near the pointer and only gain weight with a precise pointer", () => {
-  const { letterAxes } = load();
-  assert.deepEqual({ ...letterAxes(0, 140, true) }, { wght: 800, rond: 100 });
-  assert.deepEqual({ ...letterAxes(0, 140, false) }, { wght: 650, rond: 100 });
-  assert.deepEqual({ ...letterAxes(140, 140, true) }, { wght: 650, rond: 50 });
-  assert.deepEqual({ ...letterAxes(500, 140, true) }, { wght: 650, rond: 50 });
-  const near = letterAxes(35, 140, true);
-  const far = letterAxes(105, 140, true);
-  assert.ok(near.rond > far.rond && near.wght > far.wght, "Effect should fade with distance");
+test("the recording keeps its date and runtime separate from the Maps case study", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8").replace(/\s+/g, " ");
+  const player = html.match(/<dialog\b.*?<\/dialog>/)?.[0];
+  assert.ok(player);
+  assert.match(player, /iPhone 18 Pro simulator · iOS 27\.0/);
+  assert.match(player, /October 2, 2026\. Edited for pace/);
+  assert.match(html, /Maps on iOS 27\.3/);
+  assert.doesNotMatch(player, /27\.3/);
 });
